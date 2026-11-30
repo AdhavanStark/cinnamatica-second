@@ -107,11 +107,9 @@ flowchart LR
 
 ## Credits
 
-| Contributor | Work |
-| --- | --- |
-| **[Ahwfr](https://github.com/Ahwfr)** | Creator and maintainer of Cinnamatica: the Schematica mod, schematic import, holograms, Fast Place and the Windows releases. |
-| **[ThsSilentKnight](https://github.com/ThsSilentKnight)** | The Linux port (build and launch scripts, schematic picker, AppImage and `.deb`), the hologram overhaul, the Cinnamatica window, Target info Debug mode and many Fast Place fixes. |
-| **[Cinnabar](https://github.com/cinnabar-mc/cinnabar) contributors** | The client Cinnamatica is built on. |
+Cinnamatica is created by **[Ahwfr](https://github.com/Ahwfr)** and **[ThsSilentKnight](https://github.com/ThsSilentKnight)**.
+
+Built on the **[Cinnabar](https://github.com/cinnabar-mc/cinnabar)** client, thanks to its contributors.
 
 ## License
 
