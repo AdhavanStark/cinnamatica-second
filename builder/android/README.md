@@ -1,3 +1,18 @@
 # Cinnamatica for Android
 
-There is no verified Cinnamatica build for Android. The [platform packaging and launcher files](../../packaging/android) come from Cinnabar and are the starting point for a port. See the [platform notes](../../docs/PORTING.md) for verification status.
+An experimental Android build is published: `Cinnamatica-0.3.69-arm64-v8a.apk` is attached to the
+[0.3.69 release](https://github.com/Ahwfr/cinnamatica/releases/tag/cinnamatica-v0.3.69).
+
+## Installing
+
+- It needs a 64-bit phone with Android 8 or newer and Vulkan.
+- Open the APK on the phone and allow installing from that source when asked.
+- First launch asks you to accept the Minecraft EULA, then prepares the game assets from your own copy of Minecraft. This takes a few minutes.
+- Tap Build (top right) to open the menu and Close in its title bar to close it. Import schematics through Android's file picker.
+- Later Android releases install over this one.
+
+## Known limits
+
+This comes from Cinnabar, the client Cinnamatica is built on: sometimes you cannot join worlds or servers.
+
+The [platform packaging and launcher files](../../packaging/android) come from Cinnabar. See the [platform notes](../../docs/PORTING.md) for verification status.
