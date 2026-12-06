@@ -2,17 +2,28 @@
 
 use crate::{Viewer, label, panel};
 use serde_json::{Map, Value, json};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 thread_local! {
     /// The binding values the panel last accepted, so a refresh sends only what changed.
     static SENT: RefCell<Map<String, Value>> = RefCell::new(Map::new());
 }
 
+thread_local! {
+    /// Whether the host holds the layout from an earlier open. It keeps panel content after
+    /// the window closes, so reopening sends only changed values instead of the whole layout.
+    static LAYOUT_SET: Cell<bool> = const { Cell::new(false) };
+}
+
 /// Sets the window's layout and its current values; false when the host refused them.
 pub fn prepare(viewer: &Viewer) -> bool {
+    // A refused update means the host dropped the content (for example after a grant change).
+    if LAYOUT_SET.get() && update(viewer).is_ok() {
+        return true;
+    }
     SENT.with(|sent| sent.borrow_mut().clear());
     let result = panel::set_content(crate::browser::LAYOUT).and_then(|()| update(viewer));
+    LAYOUT_SET.set(result.is_ok());
     if let Err(e) = result {
         label(&format!("Cinnamatica panel: {e}"));
         return false;

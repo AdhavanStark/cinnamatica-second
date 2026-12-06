@@ -71,6 +71,11 @@ fn run() -> Result<()> {
             Ok(())
         }
         [cmd, mods] if cmd == "import-dialog" => launch::import_dialog(Path::new(mods)),
+        // Hosts that start the client themselves, such as the Android app, install the library
+        // into the profile before launch.
+        [cmd, profile] if cmd == "install-profile" => {
+            launch::install(Path::new(profile), &launch::template()?).map(drop)
+        }
         [cmd, mods, inputs @ ..] if cmd == "append-library" && !inputs.is_empty() => {
             let inputs: Vec<_> = inputs.iter().map(PathBuf::from).collect();
             launch::append_imports(Path::new(mods), &inputs)

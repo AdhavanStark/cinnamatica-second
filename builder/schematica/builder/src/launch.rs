@@ -328,17 +328,7 @@ pub fn start(package: &Package, default_profile: &Path) -> Result<std::process::
     let profile = env::var_os("CINNABAR_USER_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| default_profile.to_path_buf());
-    fs::create_dir_all(&profile)?;
-    let profile = profile.canonicalize()?;
-    let mods = profile.join("data/mods");
-    let installed = mods.join("schematica-builder.wasm");
-    let bytes = if installed.is_file() {
-        refresh_with_template(&fs::read(&installed)?, &template)?
-    } else {
-        super::component(&template)?
-    };
-    publish(&mods, &bytes)?;
-    registration(&profile, &installed)?;
+    let profile = install(&profile, &template)?;
     std::process::Command::new(&package.client)
         .current_dir(&package.working_dir)
         .env("CINNABAR_USER_ROOT", &profile)
@@ -347,6 +337,23 @@ pub fn start(package: &Package, default_profile: &Path) -> Result<std::process::
         .env("CINNABAR_UPDATE_CHECK", "0")
         .spawn()
         .context("Start Cinnamatica")
+}
+
+/// Installs or upgrades the library in `profile` from `template`, keeping imported schematics,
+/// and registers it with the client. Returns the canonical profile path.
+pub fn install(profile: &Path, template: &[u8]) -> Result<PathBuf> {
+    fs::create_dir_all(profile)?;
+    let profile = profile.canonicalize()?;
+    let mods = profile.join("data/mods");
+    let installed = mods.join("schematica-builder.wasm");
+    let bytes = if installed.is_file() {
+        refresh_with_template(&fs::read(&installed)?, template)?
+    } else {
+        super::component(template)?
+    };
+    publish(&mods, &bytes)?;
+    registration(&profile, &installed)?;
+    Ok(profile)
 }
 
 /// Preserve the enabled state and normal gameplay grants while retiring unused capabilities.

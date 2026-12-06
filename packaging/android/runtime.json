@@ -1,5 +1,5 @@
 {
-  "application_id": "app.cinnabar.client",
+  "application_id": "app.cinnamatica.client",
   "min_sdk": 26,
   "target_sdk": 35,
   "build_tools": "35.0.0",
@@ -80,5 +80,7 @@
     "guest_directory": "x64lib"
   },
   "compiler_library": "libassetc.so",
+  "schematica_importer_library": "libschematica_builder.so",
+  "schematica_guest_template": "schematica-guest-template.bin",
   "shaderpack_worker_library": "libshaderpack_worker.so"
 }

@@ -22,6 +22,8 @@ struct Runtime {
     core_library: String,
     compiler_library: String,
     shaderpack_worker_library: String,
+    schematica_importer_library: String,
+    schematica_guest_template: String,
 }
 
 fn runtime() -> &'static Runtime {
@@ -105,7 +107,9 @@ fn run_client() -> Result<()> {
     let files_dir = app
         .internal_data_path()
         .context("Android reported no private files directory")?;
-    configure_android(layout(&files_dir, &native_library_dir(app)?))?;
+    let native_library_dir = native_library_dir(app)?;
+    configure_android(layout(&files_dir, &native_library_dir))?;
+    install_schematica(&files_dir, &native_library_dir)?;
     cinnabar::startup_feedback::observe(startup_progress, startup_generation);
     cinnabar::platform_devices::ingress::set_capture_driver(set_pointer_capture_enabled);
     if cinnabar::lifecycle::before_run(false)? {
@@ -113,6 +117,34 @@ fn run_client() -> Result<()> {
             force_vsync: true,
             ..Default::default()
         })?;
+    }
+    Ok(())
+}
+
+/// Installs or upgrades the Schematica library in the app profile and registers it, as the
+/// desktop launcher does before it starts the client, then points the in-game importer at the
+/// packaged helper and guest template.
+fn install_schematica(files_dir: &Path, native_library_dir: &Path) -> Result<()> {
+    let importer = native_library_dir.join(&runtime().schematica_importer_library);
+    let template = files_dir
+        .join("resources")
+        .join(&runtime().schematica_guest_template);
+    let output = std::process::Command::new(&importer)
+        .arg("install-profile")
+        .arg(files_dir)
+        .env("SCHEMATICA_GUEST_TEMPLATE", &template)
+        .output()
+        .with_context(|| format!("start the Schematica installer {}", importer.display()))?;
+    anyhow::ensure!(
+        output.status.success(),
+        "Schematica install failed: {}",
+        String::from_utf8_lossy(&output.stderr).trim()
+    );
+    // SAFETY: runs on the activity's main native thread before the client starts any thread
+    // that reads the environment.
+    unsafe {
+        std::env::set_var("CINNABAR_SCHEMATICA_IMPORTER", &importer);
+        std::env::set_var("SCHEMATICA_GUEST_TEMPLATE", &template);
     }
     Ok(())
 }

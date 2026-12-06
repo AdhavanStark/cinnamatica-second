@@ -7,6 +7,8 @@ wit_bindgen::generate!({
 mod actions;
 mod browser;
 mod debug_info;
+#[cfg(feature = "touch-menu")]
+mod touch_menu;
 mod library;
 mod menu;
 mod native_bindings;
@@ -204,8 +206,10 @@ enum Runtime {
 /// entries in alphabetical order.
 type BrowserNames = ((usize, usize), Vec<(usize, std::rc::Rc<str>, String)>);
 /// Material list identity, palette identity, and each material's palette indices.
-/// Fuel a window refresh needs before it runs in the current frame.
-const REFRESH_FUEL: u64 = 600_000;
+/// Fuel a window refresh needs before it runs in the current frame. Refreshes measured on a
+/// phone cost about 740,000; starting one with less ran out of the 1,000,000 frame fuel, and
+/// the host restarted the mod.
+const REFRESH_FUEL: u64 = 850_000;
 
 struct Schematica;
 
@@ -253,6 +257,8 @@ impl Guest for Schematica {
     }
 
     fn frame() {
+        #[cfg(feature = "touch-menu")]
+        touch_menu::frame();
         RUNTIME.with(|runtime| {
             let (runtime, catalog, options, active_entry) = &mut *runtime.borrow_mut();
             if matches!(*runtime, Runtime::Start) {
@@ -744,6 +750,12 @@ impl Viewer {
                 }
             }
             for event in keys.events {
+                // Closing skips the refresh below: rebuilding every binding for a window that is
+                // closing pushed this callback past its fuel limit, which restarts the mod.
+                if event.id == "bw-close" {
+                    let _ = panel::close();
+                    return;
+                }
                 self.browser_event(&event.id, event.value);
                 changed = true;
             }

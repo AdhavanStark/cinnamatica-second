@@ -36,7 +36,8 @@ toolchain="$ndk/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]'
 client_package="$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["package"]["name"])' "$here/client/Cargo.toml")"
 client_library="${client_package//-/_}"
 product="$(sed -n '/macro_rules! product_name/,/^}/s/^[[:space:]]*"\([^"]*\)"$/\1/p' crates/launcher/src/lib.rs | head -n 1)"
-version="$(version_of)"
+# Cinnamatica releases carry the Builder version, as the Linux and Windows packages do.
+version="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p;}' builder/schematica/Cargo.toml | head -n 1)"
 IFS=. read -r major minor patch <<<"$version"
 version_code=$((major * 1000000 + minor * 1000 + patch))
 [[ -n "$product" ]] || { echo 'cannot read the launcher product name' >&2; exit 1; }
@@ -67,6 +68,18 @@ install -m 0755 "$rust_out/assetc" "$libs/$(pin compiler_library)"
 install -m 0755 "$rust_out/$worker" "$libs/$(pin shaderpack_worker_library)"
 install -m 0644 "$toolchain/sysroot/usr/lib/$triple/libc++_shared.so" "$libs/libc++_shared.so"
 
+# Cinnamatica: the schematic importer runs on the device; the guest template ships as a resource.
+schematica_manifest=builder/schematica/Cargo.toml
+schematica_target="$repo_root/target/builder-importer"
+export SCHEMATICA_BUILD_REVISION="$CINNABAR_BUILD_COMMIT"
+# cargo-ndk resolves packages from the working directory's workspace, not --manifest-path.
+(cd builder/schematica && cargo ndk -t "$abi" --platform "$min_sdk" build --release --locked \
+    --target-dir "$schematica_target" -p schematica-builder)
+# The guest is WebAssembly; the Android linker flags in RUSTFLAGS do not apply to it.
+env -u RUSTFLAGS cargo build --release --locked --manifest-path "$schematica_manifest" --target-dir "$schematica_target" \
+    -p schematica-guest --target wasm32-unknown-unknown --features touch-menu
+install -m 0755 "$schematica_target/$triple/release/schematica-builder" "$libs/$(pin schematica_importer_library)"
+
 # shellcheck source=build-go-helpers.sh
 source "$here/build-go-helpers.sh"
 build_go_helpers
@@ -78,6 +91,8 @@ build_box64
 # The desktop resource root, minus the kit's compiler: setup links it from the native libraries.
 stage_resources "$stage/assets/resources" "$libs/$(pin compiler_library)"
 rm -rf "$stage/assets/resources/prep-kit/bin"
+install -m 0644 "$schematica_target/wasm32-unknown-unknown/release/schematica_guest.wasm" \
+    "$stage/assets/resources/$(pin schematica_guest_template)"
 
 # shellcheck source=render-template.sh
 source "$here/render-template.sh"

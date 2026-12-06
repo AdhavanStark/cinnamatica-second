@@ -8,6 +8,10 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
+/// A frame callback finishing this many host frames after it started is logged with its
+/// polled time and fuel, so delays caused by the shared frame budget can be attributed.
+const SPREAD_CALLBACK_LOG_FRAMES: u64 = 3;
+
 type FrameFuture = Pin<Box<dyn Future<Output = (Store<State>, Result<()>, u64)> + Send>>;
 
 /// Reads exact fuel after the borrowed call is dropped, including cancellation while pending.
@@ -34,6 +38,8 @@ pub(super) struct Continuation {
     reservation: crate::callback_budget::FrameReservation,
     origin_frame: u64,
     last_polled: Option<u64>,
+    /// Time spent polling this invocation across all of its slices.
+    polled_time: std::time::Duration,
     ui_generation: u64,
     refused_before: u64,
     grants: ModGrants,
@@ -189,6 +195,7 @@ impl Instance {
                 reservation,
                 origin_frame: slice.frame,
                 last_polled: None,
+                polled_time: std::time::Duration::ZERO,
                 ui_generation: self.ui_generation,
                 refused_before,
                 grants,
@@ -210,6 +217,7 @@ impl Instance {
             &slice,
             started,
         );
+        call.polled_time += slice.time.now().saturating_sub(started);
         let outcome = match polled {
             Poll::Pending => {
                 self.last_fuel = 0;
@@ -221,6 +229,16 @@ impl Instance {
                     .take()
                     .expect("completed frame invocation");
                 let current_frame = call.origin_frame == slice.frame;
+                let frames = slice.frame.saturating_sub(call.origin_frame) + 1;
+                if frames >= SPREAD_CALLBACK_LOG_FRAMES {
+                    tracing::info!(
+                        owner = ?owner,
+                        frames,
+                        guest_ms = call.polled_time.as_secs_f64() * 1000.0,
+                        fuel = used,
+                        "mod frame callback spread across frames"
+                    );
+                }
                 let same_ui = call.ui_generation == self.ui_generation;
                 let native = std::mem::replace(&mut self.store, store).into_data();
                 let transaction = std::mem::replace(self.store.data_mut(), native);
