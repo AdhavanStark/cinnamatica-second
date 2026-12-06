@@ -1,6 +1,6 @@
 # Cinnabar performance pass
 
-Reviewed `review/codex-perf` at base `e92dd67ad86d2fa588420aff8586c3a38a1eb9ac`
+Reviewed `review/perf` at base `e92dd67ad86d2fa588420aff8586c3a38a1eb9ac`
 on 2026-09-29. Changes preserve the existing math, draw ordering, semantic
 rejection, simulation ticks, and pack bindings. Item icon resolution, inventory
 ledger handling, and equipment presentation were not edited.
@@ -125,7 +125,7 @@ the signed-zero correction and alternating actor benchmark.
 | `cargo test --workspace --locked` | 101 | Three existing remote-image fixtures cannot bind `127.0.0.1:0` in the sandbox. |
 
 A complete serial continuation (`--no-fail-fast -- --test-threads=1`) with
-`GOCACHE=/private/tmp/codex-perf-go-cache` produced **5,051 passed, 6 failed,
+`GOCACHE=/private/tmp/perf-pass-go-cache` produced **5,051 passed, 6 failed,
 30 ignored**, exit **101**. All six failures are denied socket binds:
 
 - `cinnabar`: `remote_images_download_in_the_background`,
@@ -153,20 +153,20 @@ ignored frame-cost benchmark command exited **0**, including the existing
 skin-normalization, rig-registration, static-scene, audio first-play, and hidden
 preview benchmarks. Those existing optimizations are not attributed to this pass.
 
-Full local command logs are `/private/tmp/codex-perf-workspace-test.log`,
-`/private/tmp/codex-perf-workspace-test-all.log`,
-`/private/tmp/codex-perf-workspace-test-serial.log`,
-`/private/tmp/codex-perf-final-bench.log`, `/private/tmp/codex-perf-clippy.log`,
-`/private/tmp/codex-perf-architecture.log`, and `/private/tmp/codex-perf-fmt.log`. They remain outside Git.
+Full local command logs are `/private/tmp/perf-pass-workspace-test.log`,
+`/private/tmp/perf-pass-workspace-test-all.log`,
+`/private/tmp/perf-pass-workspace-test-serial.log`,
+`/private/tmp/perf-pass-final-bench.log`, `/private/tmp/perf-pass-clippy.log`,
+`/private/tmp/perf-pass-architecture.log`, and `/private/tmp/perf-pass-fmt.log`. They remain outside Git.
 
 Git staging failed with exit 128 because the sandbox denies creation of
-`/Users/hashim/Downloads/cinnabar/.git/worktrees/codex-perf/index.lock`.
+`/Users/hashim/Downloads/cinnabar/.git/worktrees/perf-pass/index.lock`.
 No local commit or push was made. The change groups and messages are prepared
 for local application outside that restriction in
-`/private/tmp/codex-perf-commit-plan.sh`. The script checks the branch/base and
+`/private/tmp/perf-pass-commit-plan.sh`. The script checks the branch/base and
 requires all four verification commands to pass before creating eight small
 commits. Every message ends with the requested co-author trailer. It never pushes. All work remains on
-`review/codex-perf`; no other branch was modified.
+`review/perf`; no other branch was modified.
 
 A target-platform rendered-frame pass and measured release run have not been
 performed. Under `docs/agents/live-testing.md`, these changes remain local and

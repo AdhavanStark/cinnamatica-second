@@ -1,3 +1,19 @@
 # Cinnamatica for iOS
 
-There is no verified Cinnamatica build for iOS. The [platform packaging and launcher files](../../packaging/ios) come from Cinnabar and are the starting point for a port. See the [platform notes](../../docs/PORTING.md) for verification status.
+Cinnamatica for iOS is published: `Cinnamatica-0.3.69-ios-unsigned.ipa` is attached to the
+[0.3.69 release](https://github.com/Ahwfr/cinnamatica/releases/tag/cinnamatica-v0.3.69). Its checksum is in `SHA256SUMS.txt` there.
+
+## Installing
+
+- The IPA is **unsigned**. Install it by **sideloading**: a sideloading tool signs it with your own Apple ID and puts it on your device.
+- It also works on a **jailbroken** device in principle, but that has **not been tested**.
+- It cannot be on the App Store or TestFlight, because that needs a paid Apple Developer account at $100 a year.
+
+## Known limits
+
+These come from Cinnabar, the client Cinnamatica is built on:
+
+- Local worlds cannot be created on iOS.
+- Sometimes you cannot join worlds or servers.
+
+The [platform packaging and launcher files](../../packaging/ios) come from Cinnabar. See the [platform notes](../../docs/PORTING.md) for verification status.

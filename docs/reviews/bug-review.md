@@ -1,6 +1,6 @@
 # Cinnabar bug review
 
-Report-only review of `review/codex-perf`, based on `origin/dev-sonnet`, on
+Report-only review of `review/perf`, based on `origin/dev-sonnet`, on
 2026-09-29. No findings below were fixed as part of the performance pass.
 Locations refer to the reviewed source; nearby performance changes may move them.
 
