@@ -27,7 +27,7 @@
       "wall_including_slot_seconds": 36.34680424999988,
       "exit_code": 0,
       "command": [
-        "/private/tmp/claude-501/-Users-hashim-Downloads-cinnabar/30f7cca3-953b-4833-843f-34f90cbe1dae/scratchpad/cslot",
+        "<build-slot>",
         "env",
         "RUSTC_WRAPPER=",
         "CARGO_INCREMENTAL=0",
@@ -65,7 +65,7 @@
       "wall_including_slot_seconds": 34.97662529199988,
       "exit_code": 0,
       "command": [
-        "/private/tmp/claude-501/-Users-hashim-Downloads-cinnabar/30f7cca3-953b-4833-843f-34f90cbe1dae/scratchpad/cslot",
+        "<build-slot>",
         "env",
         "RUSTC_WRAPPER=",
         "CARGO_INCREMENTAL=0",
