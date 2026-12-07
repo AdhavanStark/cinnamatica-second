@@ -134,18 +134,12 @@ pub(in crate::chunk) enum ChunkDrawMode {
     Unsupported,
 }
 
-/// Qualcomm's PCI vendor ID, reported by Adreno adapters.
-const QUALCOMM_VENDOR_ID: u32 = 0x5143;
-/// The proprietary driver with empty indirect terrain draws on tested Adreno GPUs.
-const QUALCOMM_VULKAN_DRIVER: &str = "Qualcomm Technologies Inc. Adreno Vulkan Driver";
-
 /// Keeps Apple expansion costs, proprietary Adreno Vulkan failures and legacy Intel DX12
 /// driver failures on direct terrain draws.
 pub(in crate::chunk) fn direct_draws_required(info: &wgpu::AdapterInfo) -> bool {
     apple_gpu_identity(info.vendor, &info.driver, &info.name)
-        || (info.backend == wgpu::Backend::Vulkan
-            && info.vendor == QUALCOMM_VENDOR_ID
-            && info.driver == QUALCOMM_VULKAN_DRIVER)
+        // The proprietary Adreno driver left indirect terrain draws empty on tested GPUs.
+        || crate::device_settings::proprietary_adreno_vulkan(info)
         || crate::device_settings::legacy_intel_dx12_driver(info)
 }
 
@@ -180,7 +174,7 @@ pub(in crate::chunk) fn select_chunk_draw_mode(
 #[cfg(test)]
 mod direct_draw_tests {
     use super::*;
-    use crate::device_settings::INTEL_VENDOR_ID;
+    use crate::device_settings::{INTEL_VENDOR_ID, QUALCOMM_VENDOR_ID, QUALCOMM_VULKAN_DRIVER};
 
     /// Supplies adapter-owned identity independently of which optional features it advertises.
     fn adapter(vendor: u32, backend: wgpu::Backend, driver: &str) -> wgpu::AdapterInfo {

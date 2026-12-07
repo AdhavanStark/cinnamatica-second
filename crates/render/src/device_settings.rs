@@ -131,6 +131,25 @@ pub(crate) fn legacy_intel_dx12_driver(info: &wgpu::AdapterInfo) -> bool {
             .is_some_and(|major| (1..FIRST_MODERN_INTEL_DX12_DRIVER_MAJOR).contains(&major))
 }
 
+/// Qualcomm's PCI vendor ID, reported by Adreno adapters.
+pub(crate) const QUALCOMM_VENDOR_ID: u32 = 0x5143;
+/// The driver name Qualcomm's proprietary Adreno Vulkan driver reports; Mesa Turnip differs.
+pub(crate) const QUALCOMM_VULKAN_DRIVER: &str = "Qualcomm Technologies Inc. Adreno Vulkan Driver";
+
+/// Recognizes Qualcomm's proprietary Vulkan driver on an Adreno adapter.
+pub(crate) fn proprietary_adreno_vulkan(info: &wgpu::AdapterInfo) -> bool {
+    info.backend == wgpu::Backend::Vulkan
+        && info.vendor == QUALCOMM_VENDOR_ID
+        && info.driver == QUALCOMM_VULKAN_DRIVER
+}
+
+/// Whether pipelines on `adapter` must compile one at a time on the render thread instead of on
+/// parallel workers. Qualcomm's proprietary driver (Adreno 730, build `0c393b63cf`) dereferenced
+/// null inside its shader compiler while two workers created pipelines at once.
+pub fn serial_pipeline_compilation(adapter: &wgpu::AdapterInfo) -> bool {
+    proprietary_adreno_vulkan(adapter)
+}
+
 /// Names the adapter that needs an instance built with `compiler` to be rebuilt with FXC, because
 /// its driver loses the device on DXC's output. The driver is only known once an instance has
 /// listed its adapters. An instance holds one compiler, so its other adapters take FXC as well.
@@ -325,5 +344,30 @@ mod tests {
             bundled_dxc().as_deref().and_then(std::path::Path::parent),
             executable.parent()
         );
+    }
+
+    #[test]
+    fn only_the_proprietary_adreno_vulkan_driver_compiles_pipelines_serially() {
+        let adapter = |vendor, backend, driver: &str| wgpu::AdapterInfo {
+            vendor,
+            driver: driver.into(),
+            ..wgpu::AdapterInfo::new(wgpu::DeviceType::IntegratedGpu, backend)
+        };
+        assert!(serial_pipeline_compilation(&adapter(
+            QUALCOMM_VENDOR_ID,
+            wgpu::Backend::Vulkan,
+            QUALCOMM_VULKAN_DRIVER,
+        )));
+        for parallel in [
+            adapter(QUALCOMM_VENDOR_ID, wgpu::Backend::Vulkan, "Mesa Turnip"),
+            adapter(0x13B5, wgpu::Backend::Vulkan, "Mali"),
+            adapter(
+                QUALCOMM_VENDOR_ID,
+                wgpu::Backend::Gl,
+                QUALCOMM_VULKAN_DRIVER,
+            ),
+        ] {
+            assert!(!serial_pipeline_compilation(&parallel));
+        }
     }
 }

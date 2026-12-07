@@ -217,9 +217,15 @@ pub(super) fn render_plugin(
     if let Some(fallback) = fallback {
         install_notice(app, notice(&fallback, chosen, platform));
     }
+    let synchronous_pipeline_compilation = match &creation {
+        RenderCreation::Manual(resources) => {
+            render::device_settings::serial_pipeline_compilation(&resources.2)
+        }
+        RenderCreation::Automatic(_) => false,
+    };
     Ok(RenderPlugin {
         render_creation: creation,
-        synchronous_pipeline_compilation: false,
+        synchronous_pipeline_compilation,
         ..Default::default()
     })
 }
