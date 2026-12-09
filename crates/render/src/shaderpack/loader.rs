@@ -717,6 +717,19 @@ fn build_translation(
                     if no_targets && !stores(reflection) {
                         ProgramPipeline::Inert
                     } else {
+                        bevy::log::info!(
+                            target: "cinnabar::shaderpack",
+                            pack = name,
+                            program = %program.program.name,
+                            group = ?program.program.group,
+                            outputs = ?reflection.color_outputs.iter()
+                                .map(|o| (o.location, o.buffer))
+                                .collect::<Vec<_>>(),
+                            targets = ?targets.iter()
+                                .map(|t| t.as_ref().map(|t| t.format))
+                                .collect::<Vec<_>>(),
+                            "creating render pipeline"
+                        );
                         let attributes = quad_attributes(reflection);
                         let pipeline =
                             gpu.device
