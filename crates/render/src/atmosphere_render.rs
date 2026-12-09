@@ -462,7 +462,7 @@ impl crate::pipeline_warmup::PrewarmPipelines for AtmospherePipeline {
         ids: &mut crate::pipeline_warmup::WarmupIds,
     ) -> Result<(), BevyError> {
         for (stars, skybox) in [(false, false), (true, false), (false, true)] {
-            ids.push(self.variants.specialize(
+            let id = self.variants.specialize(
                 cache,
                 AtmospherePipelineKey {
                     msaa: view.msaa,
@@ -470,7 +470,19 @@ impl crate::pipeline_warmup::PrewarmPipelines for AtmospherePipeline {
                     stars,
                     skybox,
                 },
-            )?);
+            )?;
+
+            bevy::log::info!(
+                target: "cinnabar::pipeline_warmup",
+                pipeline = ?id,
+                msaa = view.msaa.samples(),
+                hdr = view.hdr,
+                stars = stars,
+                skybox = skybox,
+                "queued atmosphere pipeline variant"
+            );
+
+            ids.push(id);
         }
         Ok(())
     }
